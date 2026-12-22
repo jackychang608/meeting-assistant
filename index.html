@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的會後助手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#173c36;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:890px;margin:auto;padding:5vh 18px}header,section{border-radius:22px;padding:clamp(18px,4vw,34px);margin-bottom:20px}header{background:#123f39;color:white;position:relative;overflow:hidden}svg{position:absolute;right:3%;top:0;height:100%;width:30%}h1{font-size:clamp(24px,5vw,38px);margin:8px 0;letter-spacing:.04em}small{color:#c9edab;letter-spacing:.16em;font-weight:700}section{background:white;border:1px solid #dce4de}h2{font-size:20px;margin:0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}button,textarea{font:inherit}button{cursor:pointer;border:none;color:#146856;background:#e9f4ed;border-radius:10px;padding:8px 15px;font-weight:600}button:hover{filter:brightness(.94)}#make{background:#116b59;color:white;padding:11px 22px}textarea{display:block;width:100%;padding:14px;border:1px solid #cbdad3;border-radius:12px;background:#fafbf9;resize:vertical;margin:12px 0;min-height:130px;color:inherit}p,summary,footer{font-size:14px;color:#58716a;margin:8px 0}summary{cursor:pointer;color:#146856}footer{text-align:center}progress{width:100%;height:10px;accent-color:#168165;margin:14px 0}article{padding:18px 0;border-top:1px solid #e4ebe7;overflow-wrap:anywhere}label{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:650;cursor:pointer}input{width:21px;height:21px;accent-color:#116b59;flex:none;margin:0}input:checked+span{text-decoration:line-through;color:#82928d}article p,details{margin-left:33px}b{display:inline-block;background:#e2f4eb;color:#146856;padding:2px 9px;border-radius:6px;margin-right:12px}article:nth-child(3n+2) b{background:#fff1dc;color:#87501c}article:nth-child(3n) b{background:#edeaff;color:#57429a}details div{background:#f5f7f4;padding:12px;border-radius:8px}#msg{color:#a23d23}#count{font-weight:bold;color:#116b59}#list:empty:after{content:"尚無任務，貼上資料或載入範例即可開始。";display:block;text-align:center;padding:20px 0;color:#58716a;font-size:14px}
+</style>
+<main>
+<header><small>MEETING NOTES</small><h1>我的會後助手</h1>
+<svg viewBox="0 0 200 150" aria-hidden="true"><circle cx="105" cy="80" r="70" fill="#23584d"/><g transform="rotate(12 100 75)"><rect x="60" y="20" width="85" height="115" rx="10" fill="#c7ee9d"/><rect x="51" y="16" width="85" height="115" rx="10" fill="#fffef2"/><path d="M85 16h20" stroke="#eab55d" stroke-width="13" stroke-linecap="round"/><path d="M66 47l6 6 10-14M66 74l6 6 10-14M66 101l6 6 10-14" fill="none" stroke="#14816b" stroke-width="4"/><path d="M90 48h31M90 75h31M90 102h24" stroke="#93b5ac" stroke-width="5"/></g></svg></header>
+<section><div class="row"><h2 id="heading">貼上會議資料</h2><button id="sample">載入範例</button></div>
+<p>每行一筆，依序填入「分類 | 負責人 | 時間 | 任務 | 原句」。</p>
+<textarea id="source" aria-labelledby="heading" placeholder="設計 | 小安 | 週五前 | 完成首頁初稿 | 小安，週五前請把首頁初稿交給我。"></textarea>
+<div class="row"><p>重新製作會取代舊清單並重設進度。</p><button id="make">做成清單　↓</button></div><div role="alert" id="msg"></div></section>
+<section><div class="row"><h2>會後待辦</h2><span id="count" aria-live="polite">已完成 0 / 0</span></div>
+<progress id="bar" aria-label="完成進度" value="0" max="1"></progress><div id="list"></div></section>
+<footer>離線使用 · 資料只留在本頁，重新整理後會清空</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),src=el('source'),list=el('list');
+el('sample').onclick=()=>{
+src.value=['設計 | 小安 | 週五前 | 完成首頁初稿 | 小安，週五前請把首頁初稿交給我。','行銷 | 佳蓉 | 明天下午 | 確認活動文案 | 佳蓉明天下午跟客戶確認一下活動文案。','開發 | 阿哲 | 下週一 | 測試報名表單 | 下週一請阿哲測一下報名表單能不能正常送出。'].join('\n');
+el('msg').textContent='';src.focus()};
+function update(){
+const n=list.children.length,d=list.querySelectorAll('input:checked').length;
+el('count').textContent='已完成 '+d+' / '+n;
+el('bar').max=n||1;el('bar').value=d}
+list.onchange=update;
+function add(parent,tag,text=''){const item=document.createElement(tag);item.textContent=text;parent.append(item);return item}
+el('make').onclick=()=>{
+const rows=[],bad=[];
+src.value.split(/\r?\n/).forEach((line,i)=>{
+if(!line.trim())return;
+const parts=line.split(/[|｜]/).map(x=>x.trim());
+const [cat,owner,time,task,...rest]=parts,quote=rest.join('|');
+if(!task||!quote)bad.push(i+1);else rows.push([cat,owner,time,task,quote])});
+el('msg').textContent=bad.length?'請檢查第 '+bad.join('、')+' 行。請用 | 分隔五欄，並填寫任務和原句。':rows.length?'':'請先貼上資料或載入範例。';
+if(bad.length||!rows.length)return;
+list.replaceChildren();
+for(const [cat,owner,time,task,quote] of rows){
+const a=add(list,'article'),label=add(a,'label');
+add(label,'input').type='checkbox';add(label,'span',task);
+const meta=add(a,'p');add(meta,'b',cat||'未分類');meta.append((owner||'未指派')+'　·　'+(time||'時間未定'));
+const details=add(a,'details');add(details,'summary','查看原句');add(details,'div',quote)}
+update();el('count').scrollIntoView({block:'nearest'})}
+</script></html>
